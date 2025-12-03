@@ -1,0 +1,63 @@
+# preprocessing:
+#   unicode_normalization: "NFKC"
+#   collapse_spaces: true
+#   strip: true
+#   normalize_punctuation: true
+#   min_src_len: 2
+#   min_tgt_len: 2
+#   max_src_len: 120
+#   max_tgt_len: 120
+#   max_length_ratio: 2.0
+#   lang_check: false
+
+
+
+# training:
+#  data_path:
+#    train_data_path: /Users/sudhanshu/Desktop/Translation/data/iitb_train.csv
+#    val_data_path: /Users/sudhanshu/Desktop/Translation/data/iitb_val.csv
+#  parameters:
+#    learning_rate: 0.001
+#    batch_size: 32
+#    num_epochs: 50
+#    optimizer: adam
+#  model:
+#    RNN:
+#      hidden_size: 128
+#      num_layers: 2
+#      dropout: 0.5  
+#    LSTM:
+#      hidden_size: 256
+#      num_layers: 3
+#      dropout: 0.3
+#    GRU:
+#      hidden_size: 64
+#      num_layers: 1
+#      dropout: 0.2  
+
+
+
+
+
+seed: 42
+device: auto              # 'auto' will pick cuda if available, otherwise cpu
+data:
+  train_csv: /Users/sudhanshu/Desktop/Translation/data/iitb_train.csv
+  val_csv: /Users/sudhanshu/Desktop/Translation/data/iitb_val.csv
+  test_csv: /Users/sudhanshu/Desktop/Translation/data/iitb_test.csv
+model:
+  embedding_dim: 256
+  hidden_dim: 512
+  num_layers: 2
+  rnn_type: lstm          # options: rnn, lstm, gru
+  dropout: 0.2
+training:
+  epochs: 20
+  batch_size: 64
+  lr: 0.001
+  teacher_forcing: 0.5
+  grad_clip: 1.0
+  save_path: checkpoints/best.pt
+vocab:
+  min_freq: 1
+  max_size: 50000

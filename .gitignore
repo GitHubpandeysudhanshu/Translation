@@ -1,0 +1,14 @@
+# Ignore model checkpoints
+checkpoints/
+
+# Ignore datasets
+data/
+
+# Ignore python cache files
+__pycache__/
+*.pt
+
+# Ignore virtual environment
+sudhanshu_env/
+venv/
+.env
