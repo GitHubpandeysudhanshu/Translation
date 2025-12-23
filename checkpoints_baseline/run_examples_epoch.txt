@@ -1,0 +1,260 @@
+=== Epoch 1 ===
+SRC: Searching subtitles…
+REF: उपशीर्षक खोज रहा है...
+PRED: 
+---
+SRC: Zoom Out
+REF: छोटा आकार (O)
+PRED: 
+---
+SRC: According to the ITPA, those who conspire to allow any premises to be used as a brothel (S. 3) or those who live on the earnings of exploitation, even partly (S. 4), or those who procure or induce or take the person for prostitution (S. 5) are all considered conspirators.
+REF: आई. टी. पी. ए के अनुसार जिन्होंने किसी परिसर को वेश्यालय के रूप में प्रयुक्त करने की योजना बनाई हो (. 3), अथवा जो शोषण से प्राप्त आय पर जीते हों (. 4), चाहे आंशिक रूप से ही क्यों न हो, अथवा वे जो व्यक्ति को वेश्यावृत्ति हेतु खरीदते हैं या प्रलोभन देते हैं अथवा लाते हैं, (. 5) वे सभी षड्यंत्रकारी हैं।
+PRED: और के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के के
+---
+=== Epoch 2 ===
+SRC: respect
+REF: सम्मान
+PRED: 
+---
+SRC: Percentage of activity last minute
+REF: पिछले मिनट की सक्रियता प्रतिशत
+PRED: और के लिए
+---
+SRC: Can we put yours online? “And I said, ”Sure. ”
+REF: क्या हम तुम्हारा ऑनलाइन “कर सकते हैं और मैं ने कहा, ” हाँ। ”
+PRED: और के के के के लिए के लिए
+---
+=== Epoch 3 ===
+SRC: sextuplet
+REF: अराति
+PRED: 
+---
+SRC: circle
+REF: मँडराना
+PRED: 
+---
+SRC: main(a)
+REF: अमंद
+PRED: 
+---
+=== Epoch 4 ===
+SRC: Subject is% s
+REF: विषय है% s
+PRED: %
+---
+SRC: India is what it is today because of the contributions made by our elders in their youth.
+REF: भारत आज जो भी है, वह हमारे बुजुर्गों द्वारा जवानी में किए गए उनके सहयोग के कारण है।
+PRED: और के के के के लिए में के लिए में के लिए में से की के लिए
+---
+SRC: And when you see those who engage in [offensive] discourse concerning Our verses, then turn away from them until they enter into another conversation. And if Satan should cause you to forget, then do not remain after the reminder with the wrongdoing people.
+REF: और ऐसे लोगों (के हिसाब किताब) का जवाब देही कुछ परहेज़गारो पर तो है नहीं मगर (सिर्फ नसीहतन) याद दिलाना (चाहिए) ताकि ये लोग भी परहेज़गार बनें
+PRED: और के के के के लिए में के लिए में के लिए में से और के लिए में से और के लिए और के लिए में से और और के लिए और के लिए में से और के लिए में से की और में से की के लिए में है।
+---
+=== Epoch 5 ===
+SRC: Pidgin last sync MD5.
+REF: पिडगिन आखरी सिंक्रनाइज़ेशन MD5.
+PRED: और
+---
+SRC: Not only did September 11 alter the position of this region to the centre of the radar of American foreign policy, but also called for a swift, resolute and deft response from Delhi. 11
+REF: सितंबर की घटना ने न सिर्फ इस क्षेत्र को अमेरिकी विदेश नीति के लिए अहम बन दिया है, बल्कि भारत को भी तीव्र, पक्का जवाब देने को प्रेरित किया है.
+PRED: और के के के के के के के के के लिए में एक और के लिए में से के लिए में से के लिए के लिए में से के लिए में से के लिए में है।
+---
+SRC: A unit which has suffered cash losses for two years continuously and its accumulated losses have eroded its entire net worth.
+REF: ऐसी इकाई जो पिछले दो साल से लगातार नकदी हानियां उठा रही हो तथा जिसकी संचित हानियों से इसकी शुद्ध मालियत का लोप हो चुका है।
+PRED: और के के के के के के के लिए में एक और के लिए में से के लिए में से की गई है।
+---
+=== Epoch 6 ===
+SRC: Bhāskara II
+REF: भास्कराचार्य
+PRED: %
+---
+SRC: All
+REF: सभी
+PRED: 
+---
+SRC: a system of therapy involving hypnotic induction held to involve animal magnetism
+REF: एक थैरेपी सिस्टम जिसके कृत्रिम निद्रावस्था में पशु चुंबकत्व शामिल है
+PRED: और के के के के के के लिए के लिए में
+---
+=== Epoch 7 ===
+SRC: is to figure out that what other people think and feel
+REF: ये समझना हो कि जो दूसरे लोगों की सोच और अनुभव,
+PRED: और यह कि वह कि वह कुछ के लिए में भी है।
+---
+SRC: There shall be for divorced women provision honourable - - an obligation on the godfearing.
+REF: और तलाक़ पाई हुई स्त्रियों को सामान्य नियम के अनुसार (इद्दत की अवधि में) ख़र्च भी मिलना चाहिए। यह डर रखनेवालो पर एक हक़ है
+PRED: इस के के के के लिए के लिए के लिए के लिए में
+---
+SRC: destitute
+REF: शून्य
+PRED: 
+---
+=== Epoch 8 ===
+SRC: The bow - song troupe usually consists of eight members.
+REF: धनुषगीत की गायक-वादक मंडली में अकसर आठ आदमी होते हैं।
+PRED: इस के के के लिए में से
+---
+SRC: % 1: Unknown file type, neither directory or file.
+REF: % 1: अज्ञात फ़ाइल क़िस्म, न तो डिरेक्ट्री न फ़ाइल.
+PRED: इस के के लिए में से
+---
+SRC: The rack rent will increase the cost of commodity at destination.
+REF: अत्यधिक किराया/लगान की दर गंतव्य पर माल की कीमत बढा देगा।
+PRED: इस के के के लिए के लिए में
+---
+=== Epoch 9 ===
+SRC: Mahila Samakhya (MS) External website that opens in a new window
+REF: महिला समाख्या (एमएस) बाहरी विंडो में खुलने वाली वेबसाइट
+PRED: इस प्रकार के के के के लिए में से एक
+---
+SRC: piece of cake
+REF: आसान कार्य
+PRED: संदेश
+---
+SRC: human
+REF: मर्दुम
+PRED: 
+---
+=== Epoch 10 ===
+SRC: Major Narag made the supreme sacrifice for the nation in the battle of Garibpur.
+REF: मेजर नारग ने गरीबपुर के युद्ध में राष्ट्र के प्रति अपना जीवन बलिदान कर दिया।
+PRED: इस के के के के के के के के लिए के लिए में
+---
+SRC: The duration of the animations
+REF: चल छवि की अवधि
+PRED: संदेश का प्रयोग
+---
+SRC: department that deals with treatment or prevention of diseases or injuries of bones, joints or muscles.
+REF: हड्डियों, जोड़ों अथवा मांसपेशियों की चोटों अथवा रोगों के उपचार अथवा बचाव से संबद्ध विभाग
+PRED: और हमने के लिए में से एक के लिए में एक के लिए में से अधिक है।
+---
+=== Epoch 11 ===
+SRC: Not only did September 11 alter the position of this region to the centre of the radar of American foreign policy, but also called for a swift, resolute and deft response from Delhi. 11
+REF: सितंबर की घटना ने न सिर्फ इस क्षेत्र को अमेरिकी विदेश नीति के लिए अहम बन दिया है, बल्कि भारत को भी तीव्र, पक्का जवाब देने को प्रेरित किया है.
+PRED: इस प्रकार के लिए में एक के लिए में एक के लिए में एक के लिए में से के लिए में एक के लिए के लिए के लिए के लिए में एक के लिए में है।
+---
+SRC: Choose a file to restore
+REF: पुनर्भंडारण के लिए एक फ़ाइल चुनें
+PRED: यह के लिए में नहीं
+---
+SRC: Part of the problem stemmed from the unreal hopes following Advani 's initial comment that the resolution would be taken up by Parliament.
+REF: कुछ हद तक समस्या आड़वाणी की शुरू की इस टिप्पणी से उपजी कि प्रस्ताव पर संसद विचार करेगी.
+PRED: इस प्रकार के के के लिए में के के लिए में के के लिए के लिए के लिए में एक के लिए
+---
+=== Epoch 12 ===
+SRC: Its colorful gompas attract the devout Buddhists from far and away.
+REF: यहां के रंग बिरंगे गोमपा बौद्ध श्रद्धालुओ को दूर दूर से आकर्षित करते हैं।
+PRED: भारत के के के के लिए के लिए में
+---
+SRC: Danish sounds
+REF: दानिश ध्वनि
+PRED: %
+---
+SRC: Erdoğan and Assad in happier times. < s > Erdoğan 's actions fit into a context going back a half - century. During the Cold War, Ankara stood with Washington as a member of NATO even as Damascus served as Moscow' s Cuba of the Middle East, an arch - reliable client state. Bad Turkish - Syrian relations also had local sources, including a border dispute, disagreement over water resources, and Syrian backing of the PKK, a Kurdish terrorist group. The two states reached the brink of war in 1998, when the Assad government 's timely capitulation averted armed conflict. < s > A new era began in November 2002 when Erdoğan' s AKP, a clever Islamist party that avoids terrorism and rants about a global caliphate, replaced the center - right and - left parties that long had dominated Ankara. Governing competently and overseeing an unprecedented economic boom, the AKP 's share of the electorate grew from one - third in 2002 to one - half in 2011. It was on track to achieving Erdoğan' s presumed goal of undoing the Atatürk revolution and bringing Shari 'a to Turkey.
+REF: सम्भवतः प्रधानमंत्री रिसेप तईप एरडोगन ने सोचा कि सीरिया में हथियारों से आक्रमण करने से दमिश्क में एक उपग्रह सरकार की स्थापना करने में सफल हो जायेंगे। सम्भवतः उन्होंने यह भी आशा की कि सीरिया के वायुक्षेत्र में तुर्की का युद्धक विमान भेजने से या रूस के रास्ते से आ रहे सीरिया के नागरिक विमान को नीचे उतारने से वे अधिक ऋण लेने से अवश्यंभावी आर्थिक संकट की ओर से लोगों का ध्यान हटा सकेंगे।
+PRED: इस प्रकार के के के के में से की ओर में एक के लिए एक के के लिए में से की ओर में से की तुलना में से की ओर में से की ओर में से की तुलना में से की ओर से एक के के के के के के
+---
+=== Epoch 13 ===
+SRC: He also acquired information about his poetry from the articles published in some Urdu newspapers.
+REF: शायरी की कुछ पुस्तकों और उर्दू अखबारों में छपनेवाले लेखों से भी उन्होंने कबीर स्मबन्धी जानकारी हासिल की।
+PRED: यह यह कि यह कि कि यह कि इस प्रकार के लिए में से कम की गई है।
+---
+SRC: There it ends.
+REF: वहां सब ख़त्म हो जाता है.
+PRED: संदेश
+---
+SRC: a discussion of election year politics.
+REF: चुनावी वर्ष की राजनीति पर चर्चा के लिए आपका स्वागत है.
+PRED: इस का प्रयोग का प्रयोग
+---
+=== Epoch 14 ===
+SRC: & Test
+REF: जांच (T)
+PRED: संदेश
+---
+SRC: Edit task dependenies
+REF: कार्य डिपेंडेंसीज़ संपादित करें
+PRED: संदेश में से
+---
+SRC: Turbines & Generator sets: - capacity established for the manufacture of various kinds of turbines such as steam and hydro turbines including industrial turbines is more than 7000 MW per annum.
+REF: टर्बाइन और जेनरेटर सेट:-प्रति वर्ष 7000 मेगावॉट से अधिक के औद्योगिक टर्बाइनों सहित भाप और जल टर्बाइनों जैसे विभिन्न प्रकार के टर्बाइनों के निर्माण हेतु क्षमता स्थापित की गई।
+PRED: भारत के के के के के के के के के के के के के के के के के के लिए के लिए के लिए के लिए में
+---
+=== Epoch 15 ===
+SRC: God has numbered it, and they have forgotten it. God is witness over everything. Hast thou not seen that God knows whatsoever is in the heavens, and whatsoever is in the earth? Three men conspire not secretly together, but He is the fourth of them, neither five men, but He is the sixth of them, neither fewer than that, neither more, but He is with them, wherever they may be; then He shall tell them what they have done, on the Day of Resurrection. Surely God has knowledge of everything.
+REF: क्या तुमने इसको नहीं देखा कि अल्लाह जानता है जो कुछ आकाशों में है और जो कुछ धरती में है। कभी ऐसा नहीं होता कि तीन आदमियों की गुप्त वार्ता हो और उनके बीच चौथा वह (अल्लाह) न हो। और न पाँच आदमियों की होती है जिसमें छठा वह न होता हो। और न इससे कम की कोई होती है और न इससे अधिक की भी, किन्तु वह उनके साथ होता है, जहाँ कहीं भी वे हो; फिर जो कुछ भी उन्होंने किया होगा क़ियामत के दिन उससे वह उन्हें अवगत करा देगा। निश्चय ही अल्लाह को हर चीज़ का ज्ञान है
+PRED: और हमने लोग लोग लोग है कि वह लोग है कि वह लोग है कि वे लोग अपने परवरदिगार के लिए में से और न है और न तो तुम लोगों को भी है और न तो तुम लोगों को भी है और न तो तुम लोग है और न
+---
+SRC: All
+REF: सभी
+PRED: 
+---
+SRC: But almost all of them have to make some distinction among the levels of existence named above though they may not recognise them as separate modes.
+REF: किंतु उनमें से सभी को ऊपर बताये अनुसार स्तरों में अंतर करना होगा, भले ही उनकी अलग अस्तित्व के रूप में मान्यता हो.
+PRED: और हमने लोग लोग है कि वह लोग है कि वह लोग अपने परवरदिगार के लिए में से ही नहीं है
+---
+=== Epoch 16 ===
+SRC: Erdoğan and Assad in happier times. < s > Erdoğan 's actions fit into a context going back a half - century. During the Cold War, Ankara stood with Washington as a member of NATO even as Damascus served as Moscow' s Cuba of the Middle East, an arch - reliable client state. Bad Turkish - Syrian relations also had local sources, including a border dispute, disagreement over water resources, and Syrian backing of the PKK, a Kurdish terrorist group. The two states reached the brink of war in 1998, when the Assad government 's timely capitulation averted armed conflict. < s > A new era began in November 2002 when Erdoğan' s AKP, a clever Islamist party that avoids terrorism and rants about a global caliphate, replaced the center - right and - left parties that long had dominated Ankara. Governing competently and overseeing an unprecedented economic boom, the AKP 's share of the electorate grew from one - third in 2002 to one - half in 2011. It was on track to achieving Erdoğan' s presumed goal of undoing the Atatürk revolution and bringing Shari 'a to Turkey.
+REF: सम्भवतः प्रधानमंत्री रिसेप तईप एरडोगन ने सोचा कि सीरिया में हथियारों से आक्रमण करने से दमिश्क में एक उपग्रह सरकार की स्थापना करने में सफल हो जायेंगे। सम्भवतः उन्होंने यह भी आशा की कि सीरिया के वायुक्षेत्र में तुर्की का युद्धक विमान भेजने से या रूस के रास्ते से आ रहे सीरिया के नागरिक विमान को नीचे उतारने से वे अधिक ऋण लेने से अवश्यंभावी आर्थिक संकट की ओर से लोगों का ध्यान हटा सकेंगे।
+PRED: इस प्रकार के लिए एक के लिए एक के लिए एक के लिए एक के लिए एक के लिए एक के लिए एक के लिए में से कम के लिए में से कम के लिए में से कम के लिए में से कम के लिए में से कम के लिए
+---
+SRC: Deposits and credit of scheduled commercial banks according to state
+REF: राज्य के अनुसार अनुसूचित वाणिज्यिक बैंकों का जमा और ऋण
+PRED: और के के लिए के लिए के लिए
+---
+SRC: He is from Uttar Pradesh.
+REF: ये उत्तर प्रदेश से हैं।
+PRED: और जो कुछ भी नहीं है।
+---
+=== Epoch 17 ===
+SRC: in teams, in clubs, in gangs, in fraternities,
+REF: चाहे वो टीम्स हों, क्लब्स हों, गैंग हों या फिर बिरादरी
+PRED: इस में में में में में में में
+---
+SRC: Ham Safar
+REF: हमसफर
+PRED: संपर्क
+---
+SRC: And among us are the righteous, and among us are [others] not so; we were [of] divided ways.
+REF: और ये कि हममें से कुछ लोग तो नेकोकार हैं और कुछ लोग और तरह के हम लोगों के भी तो कई तरह के फिरकें हैं
+PRED: और (ऐ रसूल) तुम लोग लोग तो बस कि वह लोग भी न हो तो वह लोग ही नहीं है
+---
+=== Epoch 18 ===
+SRC: Subject is% s
+REF: विषय है% s
+PRED: संदेश s
+---
+SRC: Initially the National Museum had a very small collection of about 1, 000 works of art.
+REF: शुरू में राष्ट्रीय संग्रहालय में कला की लगभग 1,000 कृतियों का बहुत छोटा संग्रह था।
+PRED: इस प्रकार के के के के के के के के के लिए में एक की गई है।
+---
+SRC: External links
+REF: बाहरी कड़ियाँ
+PRED: संदेश
+---
+=== Epoch 19 ===
+SRC: However golden the harvest and heavy the dividends, the mud huts and hovels and nakedness of our people testify to the glory of the British empire and of our present social system.
+REF: फसल कितनी ही अच्छी क्यों न हो, मुनाफा कितना ही ज्यादा क्यों न हो, लेकिन हमारे मुल्क के लोगों की मिट्टी के घर और टूटी-फूटी झोपड़ियां, यहां के नंगे, कुचैले लोग, अंग्रेजी हुकूमत और हमारी मौजूदा सामाजिक व्यवस्था की बेसाख्ता तस्वीर पेश करते हैं।
+PRED: यह एक और और के के के के लिए और और के के में में के लिए में भी और और के के लिए में भी किया गया है।
+---
+SRC: Expression of numerical quantity.
+REF: संख्या में की गई अभिव्यक्ति।
+PRED: हुकुम का इतिहास
+---
+SRC: All matters of the past and future are in the hands of God. The believers will enjoy the help of God on that Day.
+REF: हुक्म तो अल्लाह ही का है पहले भी और उसके बाद भी। और उस दिन ईमानवाले अल्लाह की सहायता से प्रसन्न होंगे।
+PRED: और यह के के के लिए में से और और के के के लिए में भी और और के लिए में भी किया गया है।
+---
+=== Epoch 20 ===
+SRC: It was here that he first composed his own music for his songs.
+REF: यह वह समय था जब कि उन्होंने अपने गीतों के लिए अपनी ही संगीत संरचना तैयार की.
+PRED: यह यह एक के लिए एक के लिए एक के लिए में भी किया गया है।
+---
+SRC: inside skin is like a heartwarming skin structure which is pull back then the baby head is viewed.
+REF: अग्रत्वचा एक ढीली त्वचा की संरचना है जिसको अगर पीछे खींचा जाये तो शिश्नमुंड दिखने लगता है।
+PRED: यह एक एक है कि वह एक है कि वह एक के लिए एक ही नहीं है।
+---
+SRC: However, rate of contribution in respect of 175 industries / establishment employing 20 or more persons has been enhanced to 12 per cent.
+REF: लेकिन 20 या इससे अधिक कर्मचारियों वाले 175 उधोगों प्रतिष्ठानों में यह सीमा बढ़ाकर 12 प्रतिशत कर दी गई है।
+PRED: भारत के राष्ट्रपति, में भारत में भारत में भारत में भारत के लिए के के के के लिए में भी किया गया है।
+---

@@ -1,10 +1,18 @@
 """
-Dataset, Vocab and collate functions for reading CSVs with columns `src,tgt`.
+Dataset, Vocab and collate functions.
+
+Now supports two tokenization modes:
+- Whitespace tokens (original baseline)
+- SentencePiece subwords via SPVocab (when configured)
+
+CSV columns expected: `src,tgt`
 """
-from typing import List
+from typing import List, Optional, Tuple
 import pandas as pd
 import torch
 from torch.utils.data import Dataset
+
+from .tokenization import SPVocab  # SentencePiece-backed vocab wrapper
 
 SPECIALS = {
     'PAD': '<pad>',
@@ -31,7 +39,8 @@ class Vocab:
 
     def build(self):
         # sort by freq (desc), tie-breaker token lexicographic
-        items = [(tok, f) for tok, f in self.freqs.items() if f >= self.min_freq and tok not in {SPECIALS['PAD'], SPECIALS['SOS'], SPECIALS['EOS'], SPECIALS['UNK']}]
+        items = [(tok, f) for tok, f in self.freqs.items()
+                 if f >= self.min_freq and tok not in {SPECIALS['PAD'], SPECIALS['SOS'], SPECIALS['EOS'], SPECIALS['UNK']}]
         items.sort(key=lambda x: (-x[1], x[0]))
         # seed token2idx with specials
         self.token2idx = {
@@ -64,9 +73,23 @@ def simple_tokenize(text: str) -> List[str]:
 
 
 class TranslationDataset(Dataset):
-    def __init__(self, csv_path, src_field='src', tgt_field='tgt', vocab_src: Vocab = None, vocab_tgt: Vocab = None, build_vocab=False):
+    def __init__(self,
+                 csv_path: str,
+                 src_field: str = 'src',
+                 tgt_field: str = 'tgt',
+                 vocab_src: Optional[object] = None,
+                 vocab_tgt: Optional[object] = None,
+                 build_vocab: bool = False,
+                 use_sentencepiece: bool = False,
+                 sp_src_model: Optional[str] = None,
+                 sp_tgt_model: Optional[str] = None,
+                 sp_max_size: Optional[int] = None):
+        """
+        If use_sentencepiece=True, provide sp_src_model and sp_tgt_model (paths to .model files).
+        In that case, SPVocab will be constructed for src and tgt and build_vocab is ignored.
+        """
         df = pd.read_csv(csv_path)
-        self.pairs = []
+        self.pairs: List[Tuple[str, str]] = []
         for _, r in df.iterrows():
             s = str(r[src_field]).strip()
             t = str(r[tgt_field]).strip()
@@ -74,10 +97,19 @@ class TranslationDataset(Dataset):
                 continue
             self.pairs.append((s, t))
 
-        self.src_vocab = vocab_src
-        self.tgt_vocab = vocab_tgt
-        if build_vocab:
-            self._build_vocabs()
+        self.use_sentencepiece = use_sentencepiece
+
+        if self.use_sentencepiece:
+            if not sp_src_model or not sp_tgt_model:
+                raise RuntimeError("use_sentencepiece=True requires sp_src_model and sp_tgt_model paths.")
+            # Build SPVocab wrappers (PAD=0, SOS=1, EOS=2, UNK=3)
+            self.src_vocab = SPVocab(sp_src_model, max_size=sp_max_size)
+            self.tgt_vocab = SPVocab(sp_tgt_model, max_size=sp_max_size)
+        else:
+            self.src_vocab = vocab_src
+            self.tgt_vocab = vocab_tgt
+            if build_vocab:
+                self._build_vocabs()
 
     def _build_vocabs(self):
         vs = Vocab()
@@ -97,21 +129,33 @@ class TranslationDataset(Dataset):
 
     def __getitem__(self, idx):
         s, t = self.pairs[idx]
-        s_tok = [self.src_vocab.token_to_idx(tok) for tok in simple_tokenize(s)]
-        t_tok = [self.tgt_vocab.token_to_idx(SPECIALS['SOS'])] + [self.tgt_vocab.token_to_idx(tok) for tok in simple_tokenize(t)] + [self.tgt_vocab.token_to_idx(SPECIALS['EOS'])]
+        if self.use_sentencepiece and hasattr(self.src_vocab, "encode_pieces"):
+            # SentencePiece path
+            s_pieces = self.src_vocab.encode_pieces(s)  # list[str]
+            t_pieces = self.tgt_vocab.encode_pieces(t)
+            s_tok = [self.src_vocab.token_to_idx(p) for p in s_pieces]
+            t_tok = [self.tgt_vocab.token_to_idx(SPECIALS['SOS'])] + \
+                    [self.tgt_vocab.token_to_idx(p) for p in t_pieces] + \
+                    [self.tgt_vocab.token_to_idx(SPECIALS['EOS'])]
+        else:
+            # Whitespace baseline path
+            s_tok = [self.src_vocab.token_to_idx(tok) for tok in simple_tokenize(s)]
+            t_tok = [self.tgt_vocab.token_to_idx(SPECIALS['SOS'])] + \
+                    [self.tgt_vocab.token_to_idx(tok) for tok in simple_tokenize(t)] + \
+                    [self.tgt_vocab.token_to_idx(SPECIALS['EOS'])]
         return torch.tensor(s_tok, dtype=torch.long), torch.tensor(t_tok, dtype=torch.long)
 
 
 def collate_fn(batch):
     # batch: list of (src_tensor, tgt_tensor)
-    srcs, tgts = zip(*batch)
+    srcs, tgts = zip(*batch)   # makes two tuples of tensors [src1, src2,...], [tgt1, tgt2,...]
     src_lens = [s.size(0) for s in srcs]
     tgt_lens = [t.size(0) for t in tgts]
     max_src = max(src_lens)
     max_tgt = max(tgt_lens)
 
-    padded_src = torch.zeros(len(batch), max_src, dtype=torch.long)
-    padded_tgt = torch.zeros(len(batch), max_tgt, dtype=torch.long)
+    padded_src = torch.zeros(len(batch), max_src, dtype=torch.long)  # PAD=0
+    padded_tgt = torch.zeros(len(batch), max_tgt, dtype=torch.long)  # PAD=0
 
     for i, s in enumerate(srcs):
         padded_src[i, : s.size(0)] = s

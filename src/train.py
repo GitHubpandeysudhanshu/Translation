@@ -1,9 +1,10 @@
 """
 Train script. Usage:
-python -m src.train --config /Users/sudhanshu/Desktop/Translation/configs/default.yaml
+python -m src.train --config /inwdata2a/sudhanshu/.venv/lib128/configs/default.yaml
 """
 import argparse
 import os
+import random
 
 import torch
 import torch.nn as nn
@@ -13,43 +14,96 @@ from tqdm import tqdm
 from .dataloader import TranslationDataset, collate_fn, Vocab, SPECIALS
 from .models import Encoder, Decoder, Seq2Seq
 from .utils import set_seed, load_config, save_checkpoint
+from .logger import TrainingLogger
+from .tokenization import SPVocab  # SentencePiece-backed vocab wrapper
 
+# ----------------- small robust helpers -----------------
 
-def parse_args():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--config', required=True)
-    return ap.parse_args()
+def safe_token2idx(vocab):
+    """Return a token->idx mapping; robust to different attribute names."""
+    if hasattr(vocab, 'token2idx'):
+        return vocab.token2idx
+    if hasattr(vocab, 'token_to_idx'):
+        return vocab.token_to_idx
+    if hasattr(vocab, 'stoi'):
+        return vocab.stoi
+    raise RuntimeError("Vocab has no token2idx/token_to_idx/stoi mapping")
 
+def safe_idx2token(vocab, idx):
+    """Return token string for index robustly."""
+    try:
+        if hasattr(vocab, 'idx2token'):
+            return vocab.idx2token[idx]
+    except Exception:
+        pass
+    try:
+        if hasattr(vocab, 'itos'):
+            return vocab.itos[idx]
+    except Exception:
+        pass
+    try:
+        if hasattr(vocab, 'idx_to_token') and callable(vocab.idx_to_token):
+            return vocab.idx_to_token(idx)
+    except Exception:
+        pass
+    return f"<IDX_{idx}>"
+
+def find_pad_idx(vocab, candidates=('<pad>','<PAD>','PAD','pad','<padding>')):
+    """Find pad index robustly; raise if not found."""
+    m = safe_token2idx(vocab)
+    if SPECIALS['PAD'] in m:
+        return int(m[SPECIALS['PAD']])
+    for c in candidates:
+        if c in m:
+            return int(m[c])
+    raise KeyError("PAD token not found in vocab. Checked: " + ", ".join([SPECIALS['PAD'], *candidates]))
+
+# ----------------- model builder -----------------
 
 def build_model(cfg, src_vocab_size, tgt_vocab_size, device):
-    enc = Encoder(src_vocab_size,
-                  cfg['model']['embedding_dim'],
-                  cfg['model']['hidden_dim'],
-                  n_layers=cfg['model']['num_layers'],
-                  rnn_type=cfg['model']['rnn_type'],
-                  dropout=cfg['model']['dropout'])
-    dec = Decoder(tgt_vocab_size,
-                  cfg['model']['embedding_dim'],
-                  cfg['model']['hidden_dim'],
-                  n_layers=cfg['model']['num_layers'],
-                  rnn_type=cfg['model']['rnn_type'],
-                  dropout=cfg['model']['dropout'])
+    enc = Encoder(
+        src_vocab_size,
+        cfg['model']['embedding_dim'],
+        cfg['model']['hidden_dim'],
+        n_layers=cfg['model']['num_layers'],
+        rnn_type=cfg['model']['rnn_type'],
+        dropout=cfg['model']['dropout']
+    )
+    dec = Decoder(
+        tgt_vocab_size,
+        cfg['model']['embedding_dim'],
+        cfg['model']['hidden_dim'],
+        n_layers=cfg['model']['num_layers'],
+        rnn_type=cfg['model']['rnn_type'],
+        dropout=cfg['model']['dropout'],
+        attention=cfg['model'].get('attention', 'none')
+    )
     model = Seq2Seq(enc, dec, device).to(device)
     return model
 
+# ----------------- train / eval -----------------
 
-def train_epoch(model, dataloader, optimizer, criterion, device, teacher_forcing, grad_clip):
+def train_epoch(model, dataloader, optimizer, criterion, device, teacher_forcing, grad_clip, pad_idx, log_every=200):
     model.train()
     epoch_loss = 0.0
-    for src, trg, src_lens, tgt_lens in tqdm(dataloader, desc='train'):
+    for batch_i, (src, trg, src_lens, tgt_lens) in enumerate(tqdm(dataloader, desc='train'), 1):
         src = src.to(device)
         trg = trg.to(device)
+        src_lens = src_lens.to(device)
+
         optimizer.zero_grad()
-        outputs = model(src, trg, teacher_forcing_ratio=teacher_forcing)
+        outputs = model(src, trg, src_lens=src_lens, teacher_forcing_ratio=teacher_forcing)
         # outputs: (batch, trg_len, vocab)
         out_dim = outputs.size(-1)
         outputs_flat = outputs[:, 1:].reshape(-1, out_dim)  # skip t=0 (SOS)
         trg_flat = trg[:, 1:].reshape(-1)
+
+        # debug logging: pad counts in loss inputs
+        if batch_i % log_every == 0 or batch_i == 1:
+            pad_count = (trg[:,1:] == pad_idx).sum().item()
+            total = trg[:,1:].numel()
+            print(f"[train] batch {batch_i} pad_count_in_trg_shifted: {pad_count}/{total}")
+
         loss = criterion(outputs_flat, trg_flat)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
@@ -57,15 +111,16 @@ def train_epoch(model, dataloader, optimizer, criterion, device, teacher_forcing
         epoch_loss += loss.item()
     return epoch_loss / len(dataloader)
 
-
-def eval_epoch(model, dataloader, criterion, device):
+def eval_epoch(model, dataloader, criterion, device, pad_idx=None):
     model.eval()
     epoch_loss = 0.0
     with torch.no_grad():
         for src, trg, src_lens, tgt_lens in tqdm(dataloader, desc='eval'):
             src = src.to(device)
             trg = trg.to(device)
-            outputs = model(src, trg, teacher_forcing_ratio=0.0)
+            src_lens = src_lens.to(device)
+
+            outputs = model(src, trg, src_lens=src_lens, teacher_forcing_ratio=0.0)
             out_dim = outputs.size(-1)
             outputs_flat = outputs[:, 1:].reshape(-1, out_dim)
             trg_flat = trg[:, 1:].reshape(-1)
@@ -73,6 +128,91 @@ def eval_epoch(model, dataloader, criterion, device):
             epoch_loss += loss.item()
     return epoch_loss / len(dataloader)
 
+# ----------------- greedy decode (attention-aware, SP detokenization) -----------------
+
+def greedy_sample(encoder, decoder, src_tensor, tgt_vocab, device, max_len=50, stop_on_pad=False, debug=False):
+    """
+    Greedy decode for a single source tensor (1D ids). Attention-aware.
+    Returns detokenized string when using SentencePiece vocab; otherwise space-joined tokens.
+    """
+    encoder.eval()
+    decoder.eval()
+
+    t2i = safe_token2idx(tgt_vocab)
+    sos = t2i[SPECIALS['SOS']]
+    eos = t2i[SPECIALS['EOS']]
+    pad_idx = t2i[SPECIALS['PAD']]
+
+    # ensure batch shape
+    src_batch = src_tensor.unsqueeze(0).to(device)  # (1, L)
+    src_len = src_batch.size(1)
+    src_lens = torch.tensor([src_len], device=device)  # (1,)
+    src_mask = (src_batch != pad_idx).to(device)       # (1, L)
+
+    with torch.no_grad():
+        # encoder with lengths
+        encoder_outputs, hidden = encoder(src_batch, src_lens)  # (1, L, H), hidden
+
+        # start token
+        cur = torch.tensor([sos], dtype=torch.long, device=device)  # (1,)
+        out_ids = []
+
+        for step in range(max_len):
+            # pass encoder_outputs and mask for attention decoders
+            pred, hidden = decoder(cur, hidden, encoder_outputs=encoder_outputs, src_mask=src_mask)  # pred: (1, V)
+
+            # normalize shape to (1, V)
+            if pred.dim() == 3 and pred.size(1) == 1:
+                pred = pred.squeeze(1)
+            elif pred.dim() == 1:
+                pred = pred.unsqueeze(0)
+            elif pred.dim() != 2:
+                raise RuntimeError(f"Decoder returned logits with unexpected shape {pred.shape}")
+
+            top1 = int(pred.argmax(1).item())
+            if top1 == eos:
+                break
+            if top1 == pad_idx:
+                if stop_on_pad:
+                    break
+                # else skip pad token and continue
+                cur = torch.tensor([top1], dtype=torch.long, device=device)
+                continue
+
+            # next
+            out_ids.append(top1)
+            cur = torch.tensor([top1], dtype=torch.long, device=device)
+
+    # Detokenize if SPVocab, else map to strings and join
+    if hasattr(tgt_vocab, "decode_pieces"):
+        pieces = []
+        for idx in out_ids:
+            t = safe_idx2token(tgt_vocab, idx)
+            if t in (SPECIALS['EOS'], SPECIALS['PAD']):
+                break
+            if t == SPECIALS['SOS']:
+                continue
+            pieces.append(t)
+        pred_text = tgt_vocab.decode_pieces(pieces).strip()
+        return pred_text
+
+    # baseline token join
+    words = []
+    for idx in out_ids:
+        t = safe_idx2token(tgt_vocab, idx)
+        if t in (SPECIALS['EOS'], SPECIALS['PAD']):
+            break
+        if t == SPECIALS['SOS']:
+            continue
+        words.append(t)
+    return " ".join(words)
+
+# ----------------- main -----------------
+
+def parse_args():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--config', required=True)
+    return ap.parse_args()
 
 if __name__ == '__main__':
     args = parse_args()
@@ -85,19 +225,55 @@ if __name__ == '__main__':
     else:
         device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
-    # datasets (build vocab from train)
-    train_ds = TranslationDataset(cfg['data']['train_csv'], build_vocab=True)
-    val_ds = TranslationDataset(cfg['data']['val_csv'], vocab_src=train_ds.src_vocab, vocab_tgt=train_ds.tgt_vocab)
-    test_ds = TranslationDataset(cfg['data']['test_csv'], vocab_src=train_ds.src_vocab, vocab_tgt=train_ds.tgt_vocab)
+    # Choose tokenization mode based on YAML
+    use_sp = cfg.get('vocab', {}).get('tokenization', 'whitespace') == 'sentencepiece'
+    if use_sp:
+        sp_src_model = cfg['vocab']['sp_src_model']
+        sp_tgt_model = cfg['vocab']['sp_tgt_model']
+        # Build SP vocabs and datasets (no building from counts)
+        src_vocab = SPVocab(sp_src_model, max_size=cfg['vocab'].get('src_vocab_size'))
+        tgt_vocab = SPVocab(sp_tgt_model, max_size=cfg['vocab'].get('tgt_vocab_size'))
+
+        train_ds = TranslationDataset(cfg['data']['train_csv'],
+                                      vocab_src=src_vocab, vocab_tgt=tgt_vocab,
+                                      build_vocab=False,
+                                      use_sentencepiece=True,
+                                      sp_src_model=sp_src_model,
+                                      sp_tgt_model=sp_tgt_model)
+        val_ds = TranslationDataset(cfg['data']['val_csv'],
+                                    vocab_src=src_vocab, vocab_tgt=tgt_vocab,
+                                    build_vocab=False,
+                                    use_sentencepiece=True,
+                                    sp_src_model=sp_src_model,
+                                    sp_tgt_model=sp_tgt_model)
+        test_ds = TranslationDataset(cfg['data']['test_csv'],
+                                     vocab_src=src_vocab, vocab_tgt=tgt_vocab,
+                                     build_vocab=False,
+                                     use_sentencepiece=True,
+                                     sp_src_model=sp_src_model,
+                                     sp_tgt_model=sp_tgt_model)
+    else:
+        # Whitespace baseline
+        train_ds = TranslationDataset(cfg['data']['train_csv'], build_vocab=True)
+        val_ds = TranslationDataset(cfg['data']['val_csv'], vocab_src=train_ds.src_vocab, vocab_tgt=train_ds.tgt_vocab)
+        test_ds = TranslationDataset(cfg['data']['test_csv'], vocab_src=train_ds.src_vocab, vocab_tgt=train_ds.tgt_vocab)
+        src_vocab = train_ds.src_vocab
+        tgt_vocab = train_ds.tgt_vocab
 
     train_loader = DataLoader(train_ds, batch_size=cfg['training']['batch_size'], shuffle=True, collate_fn=collate_fn)
     val_loader = DataLoader(val_ds, batch_size=cfg['training']['batch_size'], shuffle=False, collate_fn=collate_fn)
 
-    model = build_model(cfg, len(train_ds.src_vocab), len(train_ds.tgt_vocab), device)
+    model = build_model(cfg, len(src_vocab.token2idx), len(tgt_vocab.token2idx), device)
 
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg['training']['lr'])
-    pad_idx = train_ds.tgt_vocab.token2idx[SPECIALS['PAD']]
+
+    # pad index and loss
+    pad_idx = find_pad_idx(tgt_vocab)
+    print("Using pad_idx =", pad_idx)
     criterion = nn.CrossEntropyLoss(ignore_index=pad_idx)
+
+    # logger
+    logger = TrainingLogger(output_dir=os.path.dirname(cfg['training'].get('save_path', 'checkpoints/best.pt')) or "checkpoints", prefix="run")
 
     best_val = float('inf')
     save_path = cfg['training'].get('save_path', 'checkpoints/best.pt')
@@ -106,12 +282,39 @@ if __name__ == '__main__':
     for epoch in range(1, cfg['training']['epochs'] + 1):
         print(f"Epoch {epoch}/{cfg['training']['epochs']}")
         train_loss = train_epoch(model, train_loader, optimizer, criterion, device,
-                                 cfg['training']['teacher_forcing'], cfg['training']['grad_clip'])
-        val_loss = eval_epoch(model, val_loader, criterion, device)
-        print(f"Train loss: {train_loss:.4f} | Val loss: {val_loss:.4f}")
+                                 cfg['training']['teacher_forcing'], cfg['training']['grad_clip'], pad_idx)
+        val_loss = eval_epoch(model, val_loader, criterion, device, pad_idx)
+        # current LR
+        current_lr = optimizer.param_groups[0]['lr'] if len(optimizer.param_groups) > 0 else None
+
+        print(f"Train loss: {train_loss:.4f} | Val loss: {val_loss:.4f} | LR: {current_lr}")
+        # sample a few validation examples to save as sanity checks
+        sample_pairs = []
+        n_samples = min(3, len(val_ds.pairs))
+        if n_samples > 0:
+            idxs = random.sample(range(len(val_ds.pairs)), n_samples)
+            for i in idxs:
+                s_text, t_text = val_ds.pairs[i]
+                # convert source text to ids (tokenization depends on vocab type)
+                if hasattr(src_vocab, "encode_pieces"):
+                    s_ids = [ src_vocab.token_to_idx(p) for p in src_vocab.encode_pieces(s_text) ]
+                else:
+                    smap = safe_token2idx(src_vocab)
+                    s_ids = [ smap.get(tok, smap.get(SPECIALS['UNK'], 3)) for tok in s_text.strip().split() if tok ]
+                if len(s_ids) == 0:
+                    continue
+                s_tensor = torch.tensor(s_ids, dtype=torch.long)
+                pred = greedy_sample(model.encoder, model.decoder, s_tensor, tgt_vocab, device,
+                                     max_len=cfg['training'].get('max_decode_len', 50))
+                sample_pairs.append((s_text, t_text, pred))
+
+        # log epoch metrics + samples
+        logger.log_epoch(epoch, train_loss, val_loss, lr=current_lr, samples=sample_pairs)
+
         if val_loss < best_val:
             best_val = val_loss
             save_checkpoint({'epoch': epoch, 'model_state': model.state_dict(), 'optim_state': optimizer.state_dict()}, save_path)
             print(f"Saved best model to {save_path}")
 
+    logger.save()
     print('Training finished')
