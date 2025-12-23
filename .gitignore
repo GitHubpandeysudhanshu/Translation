@@ -3,6 +3,7 @@ checkpoints/
 
 # Ignore datasets
 data/
+predictions.csv
 
 # Ignore python cache files
 __pycache__/

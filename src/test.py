@@ -12,10 +12,10 @@ Runs greedy decoding on test.csv and:
 
 Usage examples:
 # if you previously saved vocab:
-python -m src.test --config configs/config.yaml --ckpt checkpoints/best.pt --vocab checkpoints/vocab.pt
+python -m src.test --config /Users/sudhanshu/Desktop/Translation/configs/default.yaml --ckpt checkpoints/best.pt --vocab checkpoints/vocab.pt
 
 # if you didn't save vocab but still have train.csv:
-python -m src.test --config configs/config.yaml --ckpt checkpoints/best.pt --train_csv data/train.csv
+python -m src.test --config /Users/sudhanshu/Desktop/Translation/configs/default.yaml --ckpt checkpoints/best.pt --train_csv /Users/sudhanshu/Desktop/Translation/data/iitb_train.csv
 
 Notes:
  - This uses greedy decoding (argmax) and stops on <eos> or after max_len.
@@ -62,16 +62,24 @@ def build_model_from_cfg(cfg, src_vocab_size, tgt_vocab_size, device):
 
 
 def load_vocab(vocab_path=None, train_csv=None):
+    """
+    Loads saved vocab (dict with token->idx). Returns two Vocab-like objects
+    that have token_to_idx and idx2token / idx_to_token available.
+    """
     if vocab_path and os.path.exists(vocab_path):
         d = torch.load(vocab_path, map_location='cpu')
         src_vocab = Vocab()
         tgt_vocab = Vocab()
-        # overwrite token2idx / idx2token
-        src_vocab.token2idx = d['src_token2idx']
-        src_vocab.idx2token = {i: t for t, i in src_vocab.token2idx.items()}
-        tgt_vocab.token2idx = d['tgt_token2idx']
-        tgt_vocab.idx2token = {i: t for t, i in tgt_vocab.token2idx.items()}
-        return src_vocab, tgt_vocab
+        # d expected to contain 'src_token2idx' and 'tgt_token2idx'
+        if 'src_token2idx' in d and 'tgt_token2idx' in d:
+            src_vocab.token2idx = d['src_token2idx']
+            # create reverse map
+            src_vocab.idx2token = {i: t for t, i in src_vocab.token2idx.items()}
+            tgt_vocab.token2idx = d['tgt_token2idx']
+            tgt_vocab.idx2token = {i: t for t, i in tgt_vocab.token2idx.items()}
+            return src_vocab, tgt_vocab
+        else:
+            raise RuntimeError("Vocab file doesn't contain expected keys 'src_token2idx'/'tgt_token2idx'.")
     elif train_csv:
         ds = TranslationDataset(train_csv, build_vocab=True)
         return ds.src_vocab, ds.tgt_vocab
@@ -79,10 +87,34 @@ def load_vocab(vocab_path=None, train_csv=None):
         raise RuntimeError("No vocab found. Provide --vocab or --train_csv to rebuild vocab.")
 
 
+def id_to_token(vocab, idx):
+    """
+    Robust mapping from index -> token string.
+    Accepts Vocab objects that either:
+     - have attribute 'idx2token' (dict idx -> token), or
+     - have a callable method 'idx_to_token(idx)'.
+    """
+    if idx is None:
+        return SPECIALS['UNK']
+    # prefer dict attribute
+    if hasattr(vocab, 'idx2token') and isinstance(getattr(vocab, 'idx2token'), dict):
+        return vocab.idx2token.get(idx, SPECIALS['UNK'])
+    # fallback to callable method
+    if hasattr(vocab, 'idx_to_token') and callable(getattr(vocab, 'idx_to_token')):
+        try:
+            return vocab.idx_to_token(idx)
+        except Exception:
+            return SPECIALS['UNK']
+    # as last resort, try attribute name idx_to_token (some older code might set this)
+    if hasattr(vocab, 'idx_to_token') and isinstance(getattr(vocab, 'idx_to_token'), dict):
+        return vocab.idx_to_token.get(idx, SPECIALS['UNK'])
+    return SPECIALS['UNK']
+
+
 def greedy_decode(encoder, decoder, src_tensor, src_vocab, tgt_vocab, device, max_len=100):
     """
     src_tensor: 1D tensor of token ids (torch.LongTensor)
-    returns: list of tokens (strings)
+    returns: list of token strings (words)
     """
     encoder.eval()
     decoder.eval()
@@ -94,15 +126,14 @@ def greedy_decode(encoder, decoder, src_tensor, src_vocab, tgt_vocab, device, ma
         for _ in range(max_len):
             pred, hidden = decoder(input_tok, hidden)  # pred: (1, vocab)
             top1 = pred.argmax(1).item()
-            tok = tgt_vocab.idx_to_token(top1) if hasattr(tgt_vocab, 'idx_to_token') else None
             tokens.append(top1)
             input_tok = torch.tensor([top1], dtype=torch.long, device=device)
             if top1 == tgt_vocab.token2idx[SPECIALS['EOS']]:
                 break
-    # map ids to tokens (text)
+    # map ids to token strings
     words = []
     for idx in tokens:
-        t = tgt_vocab.idx_to_token.get(idx, SPECIALS['UNK'])
+        t = id_to_token(tgt_vocab, idx)
         if t in (SPECIALS['EOS'], SPECIALS['PAD']):
             break
         if t == SPECIALS['SOS']:
@@ -114,7 +145,7 @@ def greedy_decode(encoder, decoder, src_tensor, src_vocab, tgt_vocab, device, ma
 def ids_to_sentence(ids_list, vocab):
     words = []
     for idx in ids_list:
-        t = vocab.idx_to_token.get(idx, SPECIALS['UNK'])
+        t = id_to_token(vocab, idx)
         if t in (SPECIALS['EOS'], SPECIALS['PAD']):
             break
         if t == SPECIALS['SOS']:
@@ -140,7 +171,7 @@ def main():
     test_ds = TranslationDataset(cfg['data']['test_csv'], vocab_src=src_vocab, vocab_tgt=tgt_vocab)
 
     # build model and load checkpoint
-    model = build_model_from_cfg(cfg, len(src_vocab), len(tgt_vocab), device)
+    model = build_model_from_cfg(cfg, len(src_vocab.token2idx), len(tgt_vocab.token2idx), device)
     enc = model.encoder
     dec = model.decoder
 
@@ -166,6 +197,7 @@ def main():
     writer = csv.writer(out_f)
     writer.writerow(["src", "ref", "pred"])
 
+    # test_ds.pairs is list of (src_text, tgt_text)
     for src_text, tgt_text in tqdm(test_ds.pairs, desc="testing"):
         # tokenise & convert to ids using vocabs (same tokenization as training: whitespace)
         src_ids = [src_vocab.token_to_idx(tok) for tok in src_text.strip().split() if tok]
@@ -181,8 +213,7 @@ def main():
         pred_tokens = greedy_decode(enc, dec, src_tensor, src_vocab, tgt_vocab, device, max_len=args.max_len)
         pred_sentence = " ".join(pred_tokens).strip()
 
-        # compute loss: run model.forward with teacher forcing ratio = 0 so it will predict using previous greedy? 
-        # Simpler: run model forward with the reference trg (same as training) and compute CE (this measures model's predicted distribution w.r.t reference)
+        # compute loss: run model.forward with the reference trg (same as training) and compute CE
         with torch.no_grad():
             # create batch dims
             src_b = src_tensor.unsqueeze(0).to(device)
@@ -197,7 +228,6 @@ def main():
         n_examples += 1
 
         # prepare BLEU references/hypotheses
-        # split tokens by whitespace (already tokenized)
         ref_tok_list = [t for t in tgt_text.strip().split() if t]
         hyp_tok_list = pred_tokens if len(pred_tokens) > 0 else [""]  # ensure not empty
 

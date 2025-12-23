@@ -2,7 +2,7 @@
 Builds vocab from train.csv and saves it to disk for later inference.
 
 Usage:
-python -m src.save_vocab --train_csv data/train.csv --out checkpoints/vocab.pt
+python -m src.save_vocab --train_csv /Users/sudhanshu/Desktop/Translation/data/iitb_train.csv --out checkpoints/vocab.pt
 """
 import argparse
 import os
